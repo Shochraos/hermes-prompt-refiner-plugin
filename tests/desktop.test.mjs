@@ -65,6 +65,15 @@ test('actual module registers native action and pane; fresh capture never reads 
   f.disposers[0]()
 })
 
+test('composer action is a secondary pill sized to the composer controls',async()=>{
+  const f=await load()
+  f.mod.namespace.default.register(f.ctx);await tick()
+  const action=actionButton(f)
+  assert.equal(action.props.type,'button')
+  assert.equal(action.props.variant,'secondary')
+  assert.deepEqual(plain(action.props.style),{height:'var(--composer-control-size, 2.25rem)',paddingBlock:0,paddingInline:'.875rem',marginInlineEnd:'.375rem',borderRadius:'9999px',color:'var(--portal-text-brand, var(--dt-primary))'})
+})
+
 test('stored capture guards the full owner tuple across draft read',async()=>{
   const f=await load(), wait=deferred(); f.state.focusedStoredSessionId.set('stored'); f.state.focusedSessionId.set('runtime');f.setDraft(()=>wait.promise)
   f.mod.namespace.default.register(f.ctx);await tick();actionButton(f).props.onClick();f.setEpoch(2);wait.resolve('draft')

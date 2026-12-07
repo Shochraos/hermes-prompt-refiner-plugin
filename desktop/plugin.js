@@ -508,7 +508,7 @@ export default {
     }
     const controller = createController({captureOrigin:(source,isCurrent)=>captureOrigin(source,isCurrent,metadata?.epoch === source.epoch ? metadata.routes : null,discoverRoutes), describeOrigin:origin=>host.requestProfile(origin.route,prefix + 'describe',{protocol_version:2},undefined,{spawnPriority:'foreground'}), requestProfile:routed, readSelectedFile:item=>readFile(ctx,item), writeClipboard:text=>ctx.os.writeClipboard(text), queryClient, newId:()=>crypto.randomUUID(), publish:value=>store.set(value)})
     function Action() {
-      return jsx(Button,{type:'button',style:{padding:'.3125rem .625rem'},onClick:()=>{
+      return jsx(Button,{type:'button',variant:'secondary',style:{height:'var(--composer-control-size, 2.25rem)',paddingBlock:0,paddingInline:'.875rem',marginInlineEnd:'.375rem',borderRadius:'9999px',color:'var(--portal-text-brand, var(--dt-primary))'},onClick:()=>{
         if (disposed) return
         if (workspace) {
           if (visibility?.get() === false) host.revealPane(paneId)
