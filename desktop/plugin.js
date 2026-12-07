@@ -508,7 +508,7 @@ export default {
     }
     const controller = createController({captureOrigin:(source,isCurrent)=>captureOrigin(source,isCurrent,metadata?.epoch === source.epoch ? metadata.routes : null,discoverRoutes), describeOrigin:origin=>host.requestProfile(origin.route,prefix + 'describe',{protocol_version:2},undefined,{spawnPriority:'foreground'}), requestProfile:routed, readSelectedFile:item=>readFile(ctx,item), writeClipboard:text=>ctx.os.writeClipboard(text), queryClient, newId:()=>crypto.randomUUID(), publish:value=>store.set(value)})
     function Action() {
-      return jsx(Button,{type:'button',variant:'secondary',style:{height:'var(--composer-control-size, 2.25rem)',paddingBlock:0,paddingInline:'.875rem',marginInlineEnd:'.375rem',borderRadius:'9999px',color:'var(--portal-text-brand, var(--dt-primary))'},onClick:()=>{
+      return jsx(Button,{type:'button',variant:'ghost',size:'icon','aria-label':'Refine prompt',title:'Refine prompt',style:{width:'var(--composer-control-size, 2.25rem)',height:'var(--composer-control-size, 2.25rem)',padding:0,marginInlineEnd:'.375rem',borderRadius:'var(--portal-radius-composer-control, .625rem)',color:'var(--portal-text-brand, var(--dt-primary))'},onClick:()=>{
         if (disposed) return
         if (workspace) {
           if (visibility?.get() === false) host.revealPane(paneId)
@@ -535,7 +535,7 @@ export default {
           panel.close = host.openWorkspace(workspaceId,{title:'Prompt Refiner',dock:{pane:'workspace',pos:'right'},width:'25vw',height:'25vh',minWidth:'min(15rem, 20vw)',render:()=>jsx(Panel,{controller,store,ctx,copyPrompt}),onClose})
         } catch { onClose(); host.notify({kind:'error',message:'Could not open the refiner pane.'}); return }
         if (source && workspace === panel) void controller.open(source,() => !disposed && workspace === panel && !sourceChanged && sameSnapshot(source,snapshot())).finally(stopWatching)
-      },children:'Refine'})
+      },children:jsx(sdk.Codicon,{name:'sparkle',size:'1rem'})})
     }
     ctx.register({id:'refine',area:COMPOSER_AREAS.actions,render:()=>jsx(Action,{})})
     ctx.onDispose(()=>{ disposed = true; metadata = null; unlistenVisibility?.(); controller.dispose(); workspace?.close?.() })

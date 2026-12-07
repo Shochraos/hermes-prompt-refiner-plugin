@@ -65,13 +65,17 @@ test('actual module registers native action and pane; fresh capture never reads 
   f.disposers[0]()
 })
 
-test('composer action is a secondary pill sized to the composer controls',async()=>{
+test('composer action is an accent sparkle icon sized to the composer controls',async()=>{
   const f=await load()
   f.mod.namespace.default.register(f.ctx);await tick()
   const action=actionButton(f)
   assert.equal(action.props.type,'button')
-  assert.equal(action.props.variant,'secondary')
-  assert.deepEqual(plain(action.props.style),{height:'var(--composer-control-size, 2.25rem)',paddingBlock:0,paddingInline:'.875rem',marginInlineEnd:'.375rem',borderRadius:'9999px',color:'var(--portal-text-brand, var(--dt-primary))'})
+  assert.equal(action.props.variant,'ghost')
+  assert.equal(action.props.size,'icon')
+  assert.equal(action.props.title,'Refine prompt')
+  assert.equal(action.props.children.type.name,'Codicon')
+  assert.equal(action.props.children.props.name,'sparkle')
+  assert.deepEqual(plain(action.props.style),{width:'var(--composer-control-size, 2.25rem)',height:'var(--composer-control-size, 2.25rem)',padding:0,marginInlineEnd:'.375rem',borderRadius:'var(--portal-radius-composer-control, .625rem)',color:'var(--portal-text-brand, var(--dt-primary))'})
 })
 
 test('stored capture guards the full owner tuple across draft read',async()=>{
@@ -200,7 +204,7 @@ test('malformed terminal status cannot publish discussion or candidate',async()=
 const nodes = (node,out=[]) => { if (!node || typeof node !== 'object') return out; out.push(node); const c=node.props?.children; for(const child of Array.isArray(c)?c:[c]) nodes(child,out); return out }
 const tick = () => new Promise(resolve=>setImmediate(resolve))
 const actionNodes = f => { const action=f.contributions[1].render(); return nodes(action.type(action.props)) }
-const actionButton = f => actionNodes(f).find(n=>n.props?.children==='Refine')
+const actionButton = f => actionNodes(f).find(n=>n.props?.['aria-label']==='Refine prompt')
 const messageInput = f => nodes(f.render()).find(n=>n.props?.['aria-label']==='Message the refiner')
 const click = (f,label) => nodes(f.render()).find(n=>n.props?.children===label || n.props?.['aria-label']===label).props.onClick()
 const pick = (f,label) => { nodes(f.render()).find(n=>n.type?.name==='DropdownMenu' && nodes(n).some(x=>x.props?.['aria-label']==='Add context or attachments')).props.onOpenChange(true); nodes(f.render()).find(n=>n.type?.name==='DropdownMenuItem' && n.props.children===label).props.onSelect() }
@@ -567,7 +571,7 @@ test('one cold click opens immediately and reaches manual entry with one route s
   const f=await load(), discovery=deferred(), reads=[];let routeCalls=0
   f.state.focusedStoredSessionId.set('stored');f.state.focusedSessionId.set('runtime');f.setDraft(async id=>{reads.push(id);return 'secret'});f.setRoutes(()=>{routeCalls++;return discovery.promise})
   f.mod.namespace.default.register(f.ctx)
-  assert.deepEqual(actionNodes(f).filter(n=>n.props?.onClick).map(n=>n.props.children),['Refine'])
+  assert.deepEqual(actionNodes(f).filter(n=>n.props?.onClick).map(n=>n.props['aria-label']),['Refine prompt'])
   assert.notEqual(actionButton(f).props.disabled,true)
   actionButton(f).props.onClick();assert.equal(f.workspaces.length,1)
   assert.ok(nodes(f.render()).some(n=>n.props?.role==='status' && n.props.children==='Loading the refiner…'))

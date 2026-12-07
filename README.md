@@ -40,7 +40,7 @@ Other Hermes revisions require a separate compatibility check. Do not force a fa
 
 ## Usage
 
-1. Choose Refine. The captured draft prefills the editable message input; for a fresh chat, type or paste the prompt yourself.
+1. Choose Refine prompt, the sparkle button next to Send. The captured draft prefills the editable message input; for a fresh chat, type or paste the prompt yourself.
 2. Use **+** to select source messages and local text/source files or PNG, JPEG and static WebP images. PDF, Office documents, archives, SVG and animated images are rejected. Folder access persists until revoked in Capabilities → Plugins → Folder access.
 3. The model selector affects only this temporary refinement. It does not change the main chat or saved Auxiliary settings. **Use configured refiner** restores the saved refiner model. The saved Prompt refiner reasoning setting applies to every temporary model, subject to provider support.
 4. Press **Send** in the refiner pane. Hermes checks the message, refinement history and selected context, redacts sensitive text, and sends the request to the model without a second confirmation. Image pixels are not redacted. Hermes may use another provider or model, and the call may incur costs.
