@@ -16,7 +16,7 @@ const plain = value => JSON.parse(JSON.stringify(value))
 const description = {configured_route:golden.expected_route,configured_reasoning_effort:'high',execution_support:{model_override:true,reasoning_effort:true},image_eligibility:'not_confirmed',host_fallback_unresolved:true,model_timeout_seconds:90,compatibility_baseline:'081e8d9b75b2bedae297a89232b04ef9be7b26a0',limits:{max_files:8,max_images:3,max_text_file_bytes:65536,max_model_text_bytes:131072,max_image_bytes:1048576,max_image_pixels:4000000,max_rpc_bytes:6291456,max_candidate_bytes:32768,max_reply_bytes:16384,max_source_messages:40,max_turns:64,max_output_tokens:4096,max_running_jobs:2,max_retained_jobs:8,result_ttl_seconds:120}}
 const deferred = () => { let resolve; const promise = new Promise(r => {resolve=r}); return {promise,resolve} }
 function makeAtom(value) { const listeners = new Set(); return {get:()=>value,set:v=>{value=v;for(const fn of listeners)fn(value)},listen:fn=>{listeners.add(fn);return()=>listeners.delete(fn)}} }
-async function load({selectionOnly = true, oldSdk = false} = {}) {
+async function load({selectionOnly = true, oldSdk = false, tip = false} = {}) {
   const options = [], contributions = [{area:'workspace'}], requests = [], disposers = [], removals = [], cancellations = [], navigations = [], reveals = [], composerWrites = [], workspaces = [], notices = []
   const route = {connectionId:'conn',mode:'remote',profile:'profile',targetProfile:'target'}
   const state = {focusedSessionOwner:makeAtom({connectionId:'conn',profile:'profile'}),focusedStoredSessionId:makeAtom(null),focusedSessionId:makeAtom(null)}
@@ -26,6 +26,7 @@ async function load({selectionOnly = true, oldSdk = false} = {}) {
   const cache = {cancelQueries:q=>{cancellations.push(plain(q));return Promise.resolve()},removeQueries:q=>removals.push(plain(q))}
   const sdk = {atom:makeAtom,useValue:a=>a.get(),useQuery:o=>{options.push(o);return o.queryKey[1]==='model-options'?{data:catalogData}:o.enabled?statusResult:{}},queryClient:cache,host,gatewayActivationEpoch:()=>epoch,COMPOSER_AREAS:{actions:'composer.actions'},Button:function Button(){},Textarea:function Textarea(){},Checkbox:function Checkbox(){},DropdownMenu:function DropdownMenu(){},DropdownMenuTrigger:function DropdownMenuTrigger(){},DropdownMenuContent:function DropdownMenuContent(){},DropdownMenuItem:function DropdownMenuItem(){},Dialog:function Dialog(){},DialogContent:function DialogContent(){},DialogTitle:function DialogTitle(){},ModelCatalogMenu:function ModelCatalogMenu(){},ModelMenuCloseContext:{Provider:function Provider(){}},REASONING_EFFORTS:['minimal','low','medium','high','xhigh','max','ultra'],REASONING_EFFORT_VALUES:['none','minimal','low','medium','high','xhigh','max','ultra'],catalogProviderMatches:(p,v)=>p.slug===v||p.name===v||p.aliases?.includes(v),reasoningEffortLabel:value=>value === 'none'?'Off':value ? value[0].toUpperCase()+value.slice(1) : ''}
   sdk.Codicon = function Codicon(){}
+  if (tip) sdk.Tip = function Tip(){}
   if (!oldSdk) sdk.MODEL_CATALOG_CAPABILITIES = {selectionOnly}
   const slots = [], effectDeps = []; let hook = 0, effectHook = 0, effectsEnabled = false, pendingEffects = []
   const react = {useState:v=>{const i=hook++;if (!(i in slots)) slots[i]=v;return [slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value}]},useRef:v=>{const i=hook++;if (!(i in slots)) slots[i]={current:v};return slots[i]},useEffect:(fn,deps)=>{const i=effectHook++;if(!effectsEnabled)return;if(!effectDeps[i] || deps.some((v,j)=>!Object.is(v,effectDeps[i][j]))){effectDeps[i]=deps;pendingEffects.push(fn)}}}
@@ -74,8 +75,20 @@ test('composer action is an accent sparkle icon sized to the composer controls',
   assert.equal(action.props.size,'icon')
   assert.equal(action.props.title,'Refine prompt')
   assert.equal(action.props.children.type.name,'Codicon')
-  assert.equal(action.props.children.props.name,'sparkle')
-  assert.deepEqual(plain(action.props.style),{width:'var(--composer-control-size, 2.25rem)',height:'var(--composer-control-size, 2.25rem)',padding:0,marginInlineEnd:'.375rem',borderRadius:'var(--portal-radius-composer-control, .625rem)',color:'var(--portal-text-brand, var(--dt-primary))'})
+  assert.deepEqual(plain(action.props.children.props),{name:'sparkle',size:'1rem'})
+  assert.deepEqual(plain(action.props.style),{width:'var(--composer-control-size, 2.25rem)',height:'var(--composer-control-size, 2.25rem)',padding:0,marginInlineEnd:'.375rem',borderRadius:'var(--portal-radius-composer-control, var(--radius-md, .375rem))',color:'var(--portal-text-brand, var(--dt-primary))'})
+})
+
+test('composer action uses the host tooltip when the SDK provides one',async()=>{
+  const f=await load({tip:true})
+  f.mod.namespace.default.register(f.ctx);await tick()
+  const rendered=actionNodes(f), tip=rendered[0]
+  assert.equal(tip.type.name,'Tip')
+  assert.deepEqual({label:tip.props.label,placement:tip.props.placement,delayDuration:tip.props.delayDuration,hoverable:tip.props.hoverable},{label:'Refine prompt',placement:'control',delayDuration:350,hoverable:true})
+  const action=rendered.find(n=>n.props?.['aria-label']==='Refine prompt')
+  assert.equal(tip.props.children,action)
+  assert.equal(action.props.title,undefined)
+  assert.equal(action.props['aria-label'],'Refine prompt')
 })
 
 test('stored capture guards the full owner tuple across draft read',async()=>{
